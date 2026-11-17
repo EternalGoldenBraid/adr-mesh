@@ -1,4 +1,4 @@
-# agent-mesh
+# adr-mesh
 
 A small message mesh for coding agents: sessions on one machine share a SQLite database, peers on other machines are reached over SSH, and three or more sessions can share a room (a "face") with one log.
 

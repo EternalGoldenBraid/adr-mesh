@@ -1,5 +1,5 @@
 {
-  "name": "agent-mesh",
+  "name": "adr-mesh",
   "version": "0.1.0",
   "description": "Local and SSH-routed message mesh, with rooms, for coding agents.",
   "type": "module",
