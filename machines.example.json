@@ -1,0 +1,10 @@
+{
+  "machine": "workstation",
+  "peers": {
+    "laptop": {
+      "ssh": "mesh-laptop",
+      "node": "/usr/bin/node",
+      "helper": "<path-to>/adr-mesh/helper.mjs"
+    }
+  }
+}

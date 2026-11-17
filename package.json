@@ -1,0 +1,15 @@
+{
+  "name": "agent-mesh",
+  "version": "0.1.0",
+  "description": "Local and SSH-routed message mesh, with rooms, for coding agents.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.5" },
+  "exports": {
+    "./store": "./store.mjs",
+    "./router": "./router.mjs",
+    "./network": "./network.mjs",
+    "./node": "./node.mjs"
+  },
+  "scripts": { "test": "node --test" }
+}
