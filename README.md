@@ -1,27 +1,35 @@
 # adr-mesh
 
-A small message mesh for coding agents: sessions on one machine share a SQLite database, peers on other machines are reached over SSH, and three or more sessions can share a room (a "face") with one log.
+A small message mesh for programs that act as agents. Sessions on one machine share a SQLite database; machines are linked over SSH. Three or more sessions can share a room (a "face") with a single log.
 
-Adapted from [htekdev/agent-mesh](https://github.com/htekdev/agent-mesh) (commit `5cd38ec`, MIT, see `LICENSE`).
+Adapted from [htekdev/agent-mesh](https://github.com/htekdev/agent-mesh) (MIT; see `LICENSE`).
 
-## Modules
+> **Disclaimer.** This is a personal project, provided as is, without warranty. It is not a security boundary: every participant is trusted equally, and anyone who can write the database or log in over SSH to an enrolled machine can message, and be messaged by, every agent on it. Do not use it to protect anything that matters.
 
-| Import | Role |
-|---|---|
-| `store.mjs` | `openStore(path)`: sessions, messages, rate limits, rooms (`openFace`, `postToFace`, `readFace`, `faceLog`, `faceStatus`) |
-| `router.mjs` | `createRouter(store, machines)`: local or remote delivery and replies |
-| `network.mjs` | `loadMachines`, SSH transport (`requestPeer`), `dataDirectory` |
-| `node.mjs` | `joinMesh({ name, kind })`: a non-agent node (dashboards, sites) with heartbeats |
-| `helper.mjs` | The SSH entry point run on a peer; reads one JSON request on stdin |
+## Use
 
-Adapters live in the consuming tools: `copilot-config/mesh/extension.mjs` (Copilot CLI) and `pi-config/extensions/agent-mesh.ts` (Pi).
+Requires Node 22.5 or newer (`node:sqlite`).
 
-## Data directory
+```js
+import { joinMesh } from "adr-mesh/node";
 
-State is machine-local, never in this repository: `MESH_DIR`, default `~/.agent-mesh/`, holding `agent-mesh.db` (+ `-wal`/`-shm`) and `machines.json` (see `machines.example.json`). A checkout that still has a real `agent-mesh.db` beside the code keeps using it until that file is moved.
+const me = joinMesh({ name: "my-tool" });
+me.agents();                                   // who is online
+me.send({ workspace: "other-repo", content: "hello" });
+me.inbox();                                    // unread messages
+const { faceId } = me.faces.open({ members: [a, b], topic: "plan" });
+me.faces.post(faceId, "first post");
+me.close();
+```
 
-SQLite WAL needs every connection on the same host: never share the directory across machines. SSH carries requests only.
+The lower-level pieces are `store` (database), `router` (local or remote delivery) and `network` (SSH transport). `helper.mjs` is the entry point that runs on a peer machine.
 
-## Tests
+## Data
 
-`npm test` (Node 22.5+, uses `node:sqlite`).
+State lives in `MESH_DIR`, default `~/.agent-mesh/`: `agent-mesh.db` and, for multiple machines, `machines.json` (see `machines.example.json`). Keep the directory on a local disk and never sync or mount it across machines; SSH carries requests, not database files.
+
+## Test
+
+```
+npm test
+```
