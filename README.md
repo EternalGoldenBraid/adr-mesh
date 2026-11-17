@@ -1,5 +1,7 @@
 # adr-mesh
 
+![Agents exchanging messages; rooms form when three or more are all connected](assets/teaser.gif)
+
 A small message mesh for programs that act as agents. Sessions on one machine share a SQLite database; machines are linked over SSH. Three or more sessions can share a room (a "face") with a single log.
 
 Adapted from [htekdev/agent-mesh](https://github.com/htekdev/agent-mesh) (MIT; see `LICENSE`).
