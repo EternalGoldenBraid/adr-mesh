@@ -477,11 +477,14 @@ export function openStore(databasePath) {
             return { faceId, members: all };
         },
 
-        /** One log entry for the whole face. Each other member gets a single ping when the face goes from quiet to active. */
+        /** One log entry, pinging each live member once until read. Scripts may ring a face without joining it. */
         postToFace(senderId, faceId, content, priority = "high") {
             const invalid = validateContent(content, priority);
             if (invalid) return { error: invalid };
-            if (!db.prepare("SELECT 1 FROM mesh_face_members WHERE face_id = ? AND session_id = ?").get(faceId, senderId)) return { error: "You are not a member of this face." };
+            if (!db.prepare("SELECT 1 FROM mesh_faces WHERE face_id = ?").get(faceId)) return { error: "Face does not exist on this machine." };
+            const member = db.prepare("SELECT 1 FROM mesh_face_members WHERE face_id = ? AND session_id = ?").get(faceId, senderId);
+            const script = db.prepare("SELECT 1 FROM agent_sessions WHERE session_id = ? AND kind = 'script' AND status = 'active'").get(senderId);
+            if (!member && !script) return { error: "You are not a member of this face." };
             const now = new Date().toISOString();
             db.exec("BEGIN IMMEDIATE");
             try {
