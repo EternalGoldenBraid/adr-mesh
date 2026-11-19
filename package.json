@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "engines": { "node": ">=22.5" },
-  "bin": { "mesh-bell": "./mesh-bell.mjs" },
+  "bin": { "mesh-bell": "./mesh-bell.mjs", "mesh-probe": "./mesh-probe.mjs" },
   "exports": {
     "./store": "./store.mjs",
     "./router": "./router.mjs",

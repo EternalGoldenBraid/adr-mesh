@@ -1,0 +1,8 @@
+[Unit]
+Description=Probe agent-mesh peers over SSH
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env node %h/Projects/Personal/adr-mesh/mesh-probe.mjs
+SuccessExitStatus=1
+TimeoutStartSec=60

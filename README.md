@@ -79,6 +79,21 @@ absolute path to `mesh-bell.mjs` (Node 22.5+ must be on the remote PATH), or use
 `/absolute/path/to/node /absolute/path/to/mesh-bell.mjs`. No new SSH enrollment,
 run tags, automatic room creation, or dashboard state is introduced here.
 
+## Peer probe
+
+Heartbeats are local; a peer's agents are read live over SSH, so a slow or failed SSH looks like missing agents. `mesh-probe` checks every peer in `machines.json` once and writes `probe.json` (in `MESH_DIR`, default `~/.agent-mesh`): reachable, round-trip time, last successful contact and consecutive failures. `get_agents machine=all` adds `last_ok` and `failures` to each `unreachable` peer.
+
+```sh
+node mesh-probe.mjs        # exit 0 all ok, 1 a peer is down, 2 configuration error
+```
+
+Run it every minute on each machine with the bundled user units (they point at `~/Projects/Personal/adr-mesh`; edit the path if the checkout lives elsewhere):
+
+```sh
+systemctl --user link "$PWD"/systemd/mesh-probe.{service,timer} && systemctl --user enable --now mesh-probe.timer
+# remove: systemctl --user disable --now mesh-probe.timer
+```
+
 ## Data
 
 State lives in `MESH_DIR`, default `~/.agent-mesh/`: `agent-mesh.db` and, for multiple machines, `machines.json` (see `machines.example.json`). Keep the directory on a local disk and never sync or mount it across machines; SSH carries requests, not database files.
