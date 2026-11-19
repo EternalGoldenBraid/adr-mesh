@@ -1,4 +1,5 @@
 import { requestPeer, uuidPattern } from "./network.mjs";
+import { readProbeState } from "./probe.mjs";
 import { validateContent } from "./store.mjs";
 
 /**
@@ -9,7 +10,7 @@ import { validateContent } from "./store.mjs";
  * per-peer failures. Sends return { error } with a retry UUID after uncertain delivery.
  */
 export function createRouter(store, config, request = (machine, operation, data) =>
-    requestPeer(config, machine, operation, data)) {
+    requestPeer(config, machine, operation, data), probeState = readProbeState) {
     const isLocal = (machine) => !machine || machine === "local" || machine === config?.machine;
     const knownPeer = (machine) => config && Object.hasOwn(config.peers, machine);
 
@@ -100,7 +101,8 @@ export function createRouter(store, config, request = (machine, operation, data)
                     const result = await request(peer, "list", { status });
                     agents.push(...result.agents.map((agent) => ({ ...agent, machine: peer })));
                 } catch (error) {
-                    unreachable.push({ machine: peer, error: error.message });
+                    const probe = probeState()[peer];
+                    unreachable.push({ machine: peer, error: error.message, ...(probe && { last_ok: probe.last_ok, failures: probe.failures }) });
                 }
             }));
             agents.sort((a, b) => a.machine.localeCompare(b.machine)
