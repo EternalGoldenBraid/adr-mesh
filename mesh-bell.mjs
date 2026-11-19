@@ -1,11 +1,17 @@
 #!/usr/bin/env node
 import { hostname } from "node:os";
+import { join } from "node:path";
 import { joinMesh } from "./node.mjs";
+import { dataDirectory, loadMachines } from "./network.mjs";
+import { createRouter } from "./router.mjs";
+import { openStore } from "./store.mjs";
 
-const usage = `Usage: mesh-bell (--face FACE_ID | --to SESSION_ID) [--name NAME] [--host HOST] [--stdin | "text"]
+const usage = `Usage: mesh-bell (--face FACE_ID | --to SESSION_ID [--machine NAME]) [--name NAME] [--host HOST] [--stdin | "text"]
 
 Post a completion bell to this machine's mesh. The sender is kind=script,
 identified as NAME@HOST (defaults: mesh-bell and this hostname).
+--machine sends --to a session on an enrolled peer machine (machines.json) through
+the router, as send_message machine=NAME does; it is not valid with --face.
 --stdin reads UTF-8 text from stdin, useful for safe delivery over SSH.
 MESH_DIR selects the local database directory (default ~/.agent-mesh).
 Exit 0 means accepted into the local inbox/face log, not read by an agent.
@@ -22,7 +28,7 @@ try {
         let text;
         for (let i = 0; i < args.length; i++) {
             const arg = args[i];
-            if (["--face", "--to", "--name", "--host"].includes(arg)) {
+            if (["--face", "--to", "--name", "--host", "--machine"].includes(arg)) {
                 if (options[arg] !== undefined || !args[i + 1] || args[i + 1].startsWith("--")) {
                     throw new Error(`Missing or repeated ${arg}.`);
                 }
@@ -41,6 +47,7 @@ try {
         if (Boolean(options["--face"]) === Boolean(options["--to"])) {
             throw new Error("Provide exactly one of --face or --to.");
         }
+        if (options["--machine"] && !options["--to"]) throw new Error("--machine requires --to.");
         if (options.stdin && text !== undefined) throw new Error("Use either --stdin or a text argument.");
         // Bound pipe input as well as messages; a runaway producer must fail rather than exhaust memory.
         if (options.stdin) {
@@ -62,7 +69,14 @@ try {
             throw new Error("Name and host must be nonempty, single-line strings of at most 200 characters.");
         }
         me = joinMesh({ name: `${name}@${host}`, kind: "script" });
-        const result = options["--face"]
+        let router, routerStore;
+        const result = options["--machine"]
+            ? await (async () => {
+                routerStore = openStore(join(dataDirectory, "agent-mesh.db"));
+                router = createRouter(routerStore, loadMachines());
+                return router.sendMessage(me.sessionId, { recipient_session_id: options["--to"], content: text, priority: "high", machine: options["--machine"] });
+            })().finally(() => routerStore?.close())
+            : options["--face"]
             ? me.faces.post(options["--face"], text, "high")
             : me.send({ recipient_session_id: options["--to"], content: text, priority: "high" });
         if (result.error) throw new Error(result.error);

@@ -36,6 +36,7 @@ session. No agent process needs to be running in the script's shell.
 mesh-bell --to SESSION_ID --name train "run finished: exit 0"
 mesh-bell --face FACE_ID --name train "run finished: exit 0"
 printf '%s\n' "$summary" | mesh-bell --face "$FACE_ID" --stdin
+mesh-bell --machine gpu --to SESSION_ID --name site-manager --stdin   # session on a peer machine, via the router
 ```
 
 The sender is named `NAME@HOST` (default `mesh-bell@<hostname>`); `--host` can
