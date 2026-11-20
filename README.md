@@ -26,6 +26,8 @@ me.close();
 
 The lower-level pieces are `store` (database), `router` (local or remote delivery) and `network` (SSH transport). `helper.mjs` is the entry point that runs on a peer machine.
 
+Remote peers are addressed with `machine` plus the bare session id, for example `machine: "gpu"` and `recipient_session_id: "<uuid>"`. Peers appear in `agents` only when `machine` names them (or is `"all"`). A reply goes to the exact session that sent the message, so it fails once that session has ended; send to a live session id instead.
+
 ## Script bells
 
 `mesh-bell.mjs` is a one-shot CLI (also exported as the `mesh-bell` package bin).
