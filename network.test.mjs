@@ -278,6 +278,7 @@ try {
     assert.ok(args.includes("BatchMode=yes"));
     assert.ok(args.includes("StrictHostKeyChecking=yes"));
     assert.ok(args.includes("-T"));
+    assert.ok(args.includes("-x") && args.includes("-a"));
     assert.ok(!args.join(" ").includes(envelope.content));
     const failed = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
         env: { ...env, MESH_FAIL_SSH: "1" }, encoding: "utf8", timeout: 5000,

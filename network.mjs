@@ -82,7 +82,7 @@ export function requestPeer(config, machine, operation, data = {}) {
     const request = JSON.stringify({ version: 1, machine, operation, ...data });
     return new Promise((resolve, reject) => {
         const child = execFile("ssh", [
-            "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
+            "-T", "-x", "-a", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
             "-o", "ConnectTimeout=10", "-o", "ConnectionAttempts=1",
             "--", peer.ssh, `${quote(peer.node)} ${quote(peer.helper)}`,
         ], { timeout: 15_000, maxBuffer: 1_048_576, windowsHide: true }, (error, stdout, stderr) => {
